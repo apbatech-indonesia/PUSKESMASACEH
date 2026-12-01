@@ -1,5 +1,5 @@
 import { HttpHeaders } from '@angular/common/http'
-import { Component, OnInit } from '@angular/core'
+import { Component, Input, OnInit } from '@angular/core'
 import { FormBuilder, FormControl, FormGroup } from '@angular/forms'
 import Swal from 'sweetalert2'
 import { ApiserviceService } from '../../../apiservice.service'
@@ -15,6 +15,8 @@ import { ImunisasiService } from '../services/imunisasi.service'
 })
 
 export class TulisImunisasiComponent implements OnInit {
+  /** true = disisipkan di tab CPPT pasien (tombol Kembali disembunyikan) */
+  @Input() embed = false
   // property
   userData: any = JSON.parse(localStorage.getItem('userDatacl')).userData
   notransaksi: string = this.route.snapshot.paramMap.get('notrans')

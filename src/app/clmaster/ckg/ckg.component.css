@@ -1,0 +1,328 @@
+/* Tata letak 3 panel: setiap kolom bisa di-scroll sendiri, halaman tidak perlu di-scroll panjang */
+.ckg {
+  --ckg-tinggi: calc(100vh - 190px);
+  overflow: hidden;
+}
+
+/* ---------- bar atas ---------- */
+.ckg-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-bottom: 1px solid #e9ecef;
+}
+
+.ckg-judul {
+  font-size: 1rem;
+  white-space: nowrap;
+}
+
+.ckg-tgl {
+  width: 150px;
+}
+
+.ckg-cari {
+  display: flex;
+  gap: 6px;
+  flex: 1 1 260px;
+  min-width: 220px;
+}
+
+.ckg-bar-kanan {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.ckg-perangkat {
+  background: #fafbfc;
+  border-bottom: 1px solid #e9ecef;
+  padding: 8px 12px;
+  max-height: 220px;
+  overflow: auto;
+}
+
+/* ---------- panel ---------- */
+.ckg-panel {
+  display: grid;
+  grid-template-columns: 250px 300px minmax(0, 1fr);
+  height: var(--ckg-tinggi);
+  min-height: 460px;
+}
+
+.ckg-kolom {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-right: 1px solid #e9ecef;
+}
+
+.ckg-kolom:last-child {
+  border-right: 0;
+}
+
+.ckg-kolom-judul {
+  padding: 6px 10px;
+  font-weight: 600;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  color: #6c757d;
+  border-bottom: 1px solid #f1f3f5;
+}
+
+.ckg-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.ckg-nama {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ckg-sub {
+  font-size: 0.75rem;
+  color: #6c757d;
+}
+
+/* ---------- kolom pasien ---------- */
+.ckg-pasien {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: #fff;
+  border: 0;
+  border-bottom: 1px solid #f1f3f5;
+  border-left: 3px solid transparent;
+  padding: 6px 10px;
+}
+
+.ckg-pasien:hover {
+  background: #f5f8ff;
+}
+
+.ckg-pasien.aktif {
+  background: #e7f0ff;
+  border-left-color: #3f6ad8;
+}
+
+.ckg-pasien.nonaktif {
+  opacity: 0.55;
+}
+
+.ckg-tiket-chip {
+  display: inline-block;
+  margin-left: 4px;
+  padding: 0 6px;
+  border-radius: 10px;
+  background: #e6f4ea;
+  color: #1e7e34;
+  font-weight: 600;
+  font-size: 0.72rem;
+}
+
+/* ---------- kolom form ---------- */
+.ckg-pasien-info {
+  padding: 8px 10px;
+  border-bottom: 1px solid #f1f3f5;
+  background: #f8fbff;
+}
+
+.ckg-tiket-baris {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.ckg-tiket {
+  width: 100px;
+}
+
+.ckg-saring {
+  padding: 6px 10px;
+  border-bottom: 1px solid #f1f3f5;
+}
+
+.ckg-saring .btn {
+  font-size: 0.72rem;
+  padding: 2px 4px;
+}
+
+.ckg-grup {
+  padding: 6px 10px 2px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #3f6ad8;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ckg-form-baris {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  background: #fff;
+  border: 0;
+  border-left: 3px solid transparent;
+  padding: 5px 10px;
+  text-align: left;
+  font-size: 0.85rem;
+}
+
+.ckg-form-baris:hover {
+  background: #f5f8ff;
+}
+
+.ckg-form-baris.aktif {
+  background: #e7f0ff;
+  border-left-color: #3f6ad8;
+  font-weight: 600;
+}
+
+.ckg-form-nama {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------- kolom isi ---------- */
+.ckg-isi-judul {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px 14px;
+  border-bottom: 1px solid #f1f3f5;
+}
+
+.ckg-pertanyaan {
+  padding: 8px 14px;
+}
+
+.ckg-q {
+  padding: 8px 0;
+  border-bottom: 1px dashed #eef0f2;
+}
+
+.ckg-q:last-child {
+  border-bottom: 0;
+}
+
+.ckg-angka {
+  max-width: 220px;
+}
+
+/* Pilihan jawaban berjejer (hemat tempat) */
+.ckg-pilihan {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 18px;
+}
+
+.ckg-aksi {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 8px 14px;
+  border-top: 1px solid #e9ecef;
+  background: #fafbfc;
+}
+
+/* ---------- layar kecil: panel ditumpuk ---------- */
+@media (max-width: 991px) {
+  .ckg-panel {
+    grid-template-columns: 1fr;
+    height: auto;
+  }
+  .ckg-kolom {
+    border-right: 0;
+    border-bottom: 1px solid #e9ecef;
+  }
+  .ckg-kolom-pasien .ckg-scroll,
+  .ckg-kolom-form .ckg-scroll {
+    max-height: 260px;
+  }
+  .ckg-kolom-isi .ckg-scroll {
+    max-height: none;
+  }
+  .ckg-bar-kanan {
+    margin-left: 0;
+  }
+}
+
+/* ---------- Kirim ke ASIK ---------- */
+.ckg-kirim-baris {
+  padding: 6px 10px 0;
+}
+
+.ckg-kirim {
+  margin: 6px 10px 0;
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: #eef4ff;
+  border-left: 3px solid #3f6ad8;
+}
+
+.ckg-kirim-selesai {
+  background: #e6f4ea;
+  border-left-color: #1e8e3e;
+}
+
+.ckg-kirim-gagal,
+.ckg-kirim-batal {
+  background: #fdecea;
+  border-left-color: #d93025;
+}
+
+.ckg-kirim-hasil {
+  max-height: 90px;
+  overflow-y: auto;
+  margin-top: 4px;
+  font-size: 0.75rem;
+}
+
+/* ---------- beda clenic vs ASIK ---------- */
+.ckg-beda {
+  margin: 8px 14px 0;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: #fff8e1;
+  border-left: 3px solid #f5b400;
+}
+
+.ckg-beda .table {
+  background: transparent;
+}
+
+.ckg-timpa {
+  background: #e8f4fd;
+  border-left-color: #1a73e8;
+}
+
+/* ---------- mode sisip (tab CKG di CPPT pasien) ---------- */
+.ckg-embed {
+  --ckg-tinggi: calc(100vh - 240px);
+}
+
+.ckg-embed .ckg-panel {
+  grid-template-columns: 300px minmax(0, 1fr);
+}
+
+@media (max-width: 991px) {
+  .ckg-embed .ckg-panel {
+    grid-template-columns: 1fr;
+  }
+}

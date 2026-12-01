@@ -392,6 +392,10 @@ loadChildren:() => import ('./adjustobat/adjustobat.module').then(m => m.adjusto
       {
         path : 'laporanskrining',
         loadChildren:() => import('./skrininglaporan/skrininglaporan.module').then(m => m.skrininglaporanModule )
+      },
+      {
+        path : 'ckg',
+        loadChildren:() => import('./ckg/ckg.module').then(m => m.CkgModule)
       }
   ]
 }];

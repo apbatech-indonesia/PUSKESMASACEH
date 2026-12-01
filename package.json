@@ -95,6 +95,7 @@
     "rxjs": "^6.6.3",
     "slick-carousel": "^1.8.1",
     "socket.io-client": "^4.7.2",
+    "survey-core": "1.9.139",
     "sweetalert2": "^10.13.0",
     "tslib": "^2.1.0",
     "xlsx": "^0.18.5",

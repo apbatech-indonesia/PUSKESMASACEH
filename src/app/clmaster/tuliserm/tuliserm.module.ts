@@ -20,6 +20,7 @@ import { LaddaModule } from "angular2-ladda";
 // import { PageTitleModule } from '../../../../Layout/Components/page-title/page-title.module';
 import { PageTitleModule } from "src/app/Layout/Components/page-title/page-title.module";
 import { tulisermComponent } from "./tuliserm.component";
+import { ImunisasiTabComponent } from "./imunisasi-tab.component";
 
 import { TextareaAutosizeModule } from "ngx-textarea-autosize";
 import { FontAwesomeModule } from "@fortawesome/angular-fontawesome";
@@ -38,6 +39,7 @@ import { TreeModule } from "primeng/tree";
 import { ButtonModule } from "primeng/button";
 import { NgApexchartsModule } from "ng-apexcharts";
 import { skriningModule } from "../skrining/skrining.module";
+import { CkgSharedModule } from "../ckg/ckg-shared.module";
 import { KebidananModule } from "../Assesment/Kebidanan/Kebidanan.module";
 import { PartografModule } from "../Assesment/Partograf/Partograf.module";
 import { KajianperawatModule } from "../Assesment/kajianperawat/kajianperawat.module";
@@ -85,6 +87,7 @@ import { FormAssessmentResikoJatuhModule } from "../Assesment/form-assessment-re
     TreeModule,
     ButtonModule,
     NgApexchartsModule,
+    CkgSharedModule,
     skriningModule,
     KebidananModule,
     PartografModule,
@@ -97,6 +100,6 @@ import { FormAssessmentResikoJatuhModule } from "../Assesment/form-assessment-re
     FormAssessmentResikoJatuhModule,
     MasterClenicDokterModule,
   ],
-  declarations: [tulisermComponent],
+  declarations: [ImunisasiTabComponent, tulisermComponent],
 })
 export class tulisermModule {}

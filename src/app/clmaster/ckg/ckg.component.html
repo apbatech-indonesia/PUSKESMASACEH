@@ -1,0 +1,388 @@
+<div class="main-card mb-2 card ckg" [class.ckg-embed]="embed">
+  <!-- Bar atas: judul, tanggal, cari pasien, status ekstensi -->
+  <div class="ckg-bar">
+    <b class="ckg-judul">CKG (ASIK)</b>
+    <input type="date" class="form-control form-control-sm ckg-tgl" [(ngModel)]="tanggal" (change)="gantiTanggal()" title="Tanggal pemeriksaan" />
+    <span *ngIf="embed && pesanEmbed" class="small text-muted">{{ pesanEmbed }}</span>
+    <div class="ckg-cari" *ngIf="!embed">
+      <input
+        type="text"
+        class="form-control form-control-sm"
+        [(ngModel)]="cari"
+        (keyup.enter)="muatPasien()"
+        placeholder="Cari NIK / nama / No RM (kosongkan = kunjungan hari itu)"
+      />
+      <button class="btn btn-sm btn-primary" (click)="muatPasien()" [disabled]="loadingPasien">
+        {{ loadingPasien ? "…" : "Cari" }}
+      </button>
+    </div>
+    <div class="ckg-bar-kanan">
+      <span
+        class="badge"
+        [ngClass]="ekstensiCocok ? 'bg-success' : ekstensi.terdeteksi ? 'bg-warning text-dark' : 'bg-secondary'"
+        [title]="ekstensi.baseUrl || ''"
+      >
+        {{ ekstensiCocok ? "Ekstensi terhubung" : ekstensi.terdeteksi ? "Ekstensi belum terhubung" : "Ekstensi tidak ada" }}
+        <span *ngIf="ekstensi.versi"> v{{ ekstensi.versi }}</span>
+      </span>
+      <button *ngIf="!ekstensiCocok" class="btn btn-sm btn-primary" (click)="hubungkanEkstensi()" [disabled]="menghubungkan">
+        {{ menghubungkan ? "Menghubungkan…" : "Hubungkan ekstensi" }}
+      </button>
+      <div ngbDropdown class="d-inline-block" placement="bottom-right">
+        <button class="btn btn-sm btn-outline-secondary" ngbDropdownToggle>⋯</button>
+        <div ngbDropdownMenu>
+          <button ngbDropdownItem (click)="hubungkanEkstensi()">Hubungkan ulang ekstensi</button>
+          <button ngbDropdownItem (click)="togglePerangkat()">Perangkat terhubung</button>
+          <button ngbDropdownItem (click)="muatForm()">Muat ulang daftar form</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Perangkat (ekstensi) yang terhubung di cabang ini -->
+  <div *ngIf="tampilPerangkat" class="ckg-perangkat">
+    <div class="d-flex justify-content-between align-items-center mb-1">
+      <b class="small">Perangkat terhubung</b>
+      <span>
+        <a href="javascript:void(0)" class="small me-3" (click)="muatPerangkat()">muat ulang</a>
+        <a href="javascript:void(0)" class="small" (click)="togglePerangkat()">tutup</a>
+      </span>
+    </div>
+    <div *ngIf="!perangkat.length" class="small text-muted">Belum ada perangkat.</div>
+    <table *ngIf="perangkat.length" class="table table-sm small mb-0">
+      <thead>
+        <tr><th>Perangkat</th><th>User</th><th>Dibuat</th><th>Terakhir dipakai</th><th>Status</th><th></th></tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let p of perangkat">
+          <td>
+            {{ p.nama }}
+            <span *ngIf="ekstensi.tokenId === +p.id" class="badge bg-info text-dark ms-1">browser ini</span>
+          </td>
+          <td>{{ p.kduser || "-" }}</td>
+          <td>{{ p.dibuat }}</td>
+          <td>{{ p.terakhir_dipakai || "-" }}</td>
+          <td>
+            <span class="badge" [ngClass]="+p.aktif ? 'bg-success' : 'bg-secondary'">{{ +p.aktif ? "aktif" : "diputus" }}</span>
+          </td>
+          <td class="text-end">
+            <button *ngIf="+p.aktif" class="btn btn-sm btn-outline-danger py-0" (click)="putusPerangkat(p)">Putuskan</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="ckg-panel">
+    <!-- 1. Daftar pasien (tidak tampil di mode sisip CPPT) -->
+    <section class="ckg-kolom ckg-kolom-pasien" *ngIf="!embed">
+      <div class="ckg-kolom-judul">
+        Pasien <span class="text-muted">({{ pasienList.length }})</span>
+      </div>
+      <div class="ckg-scroll">
+        <div *ngIf="!loadingPasien && !pasienList.length" class="p-3 text-muted small">
+          Tidak ada kunjungan. Cari dengan NIK atau nama.
+        </div>
+        <button
+          type="button"
+          *ngFor="let p of pasienList; trackBy: trackPasien"
+          class="ckg-pasien"
+          [class.aktif]="pasien?.nik === p.nik && pasien?.norm === p.norm"
+          [class.nonaktif]="!p.nik_valid"
+          (click)="pilihPasien(p)"
+        >
+          <div class="d-flex justify-content-between align-items-center gap-1">
+            <span class="ckg-nama">{{ p.nama }}</span>
+            <span class="badge" [ngClass]="p.terisi ? 'bg-success' : 'bg-light text-muted'">{{ p.terisi }}</span>
+          </div>
+          <div class="ckg-sub">
+            {{ jk(p.jeniskelamin) || "-" }} · {{ umur(p.tgllahir) }} · RM {{ p.norm }}
+            <span *ngIf="!p.nik_valid" class="text-danger"> · NIK belum valid</span>
+            <span *ngIf="p.asik?.status === 'terdaftar' && p.asik?.tiket" class="ckg-tiket-chip">{{ p.asik?.tiket }}</span>
+          </div>
+        </button>
+      </div>
+    </section>
+
+    <!-- 2. Daftar form pasien terpilih -->
+    <section class="ckg-kolom ckg-kolom-form">
+      <ng-container *ngIf="pasien; else belumPilih">
+        <div class="ckg-pasien-info">
+          <div class="ckg-nama">{{ pasien.nama }}</div>
+          <div class="ckg-sub">NIK {{ pasien.nik }} · {{ jk(pasien.jeniskelamin) || "-" }} · {{ umur(pasien.tgllahir) }}</div>
+
+          <!-- Tiket ASIK (pendaftaran dilakukan di ASIK) -->
+          <div class="ckg-tiket-baris">
+            <span class="small text-muted">Tiket ASIK</span>
+            <ng-container *ngIf="terdaftar && !ubahTiket; else isiTiket">
+              <span class="ckg-tiket-chip">{{ asik?.tiket }}</span>
+              <a href="javascript:void(0)" class="small" (click)="ubahTiket = true; tiketInput = asik?.tiket || ''">ubah</a>
+              <a href="javascript:void(0)" class="small text-danger" (click)="hapusTiket()">hapus</a>
+            </ng-container>
+            <ng-template #isiTiket>
+              <input
+                type="text"
+                class="form-control form-control-sm ckg-tiket"
+                [(ngModel)]="tiketInput"
+                (keyup.enter)="simpanTiket()"
+                placeholder="XXX-XXX"
+                maxlength="7"
+                title="Isi nomor tiket kalau sudah daftar manual di ASIK. Kalau lewat tombol Daftar di ASIK, tiket tercatat otomatis."
+              />
+              <button class="btn btn-sm btn-success py-0" (click)="simpanTiket()" [disabled]="menyimpanTiket">Simpan</button>
+              <a *ngIf="ubahTiket" href="javascript:void(0)" class="small" (click)="ubahTiket = false; tiketInput = ''">batal</a>
+              <button
+                *ngIf="!ubahTiket"
+                class="btn btn-sm btn-primary py-0"
+                (click)="daftarDiAsik()"
+                [disabled]="mendaftar"
+                title="Buka form Daftar Baru di tab ASIK dan isi otomatis dari data pasien. Nakes yang klik Selanjutnya & Daftar."
+              >
+                {{ mendaftar ? "Membuka…" : "Daftar di ASIK" }}
+              </button>
+              <span *ngIf="asik?.status === 'antri' || asik?.status === 'diisi'" class="small text-warning">menunggu daftar di ASIK</span>
+            </ng-template>
+          </div>
+        </div>
+
+        <!-- Kirim ke ASIK: ekstensi mengendalikan tab ASIK yang sudah login -->
+        <div class="ckg-kirim-baris">
+          <div class="d-flex align-items-center gap-2 mb-1">
+            <span class="small text-muted text-nowrap">Cari di ASIK pakai</span>
+            <select class="form-select form-select-sm" [(ngModel)]="modeCari" (ngModelChange)="simpanModeCari()">
+              <option value="nik">NIK</option>
+              <option value="tiket">Nomor Tiket</option>
+            </select>
+          </div>
+          <button class="btn btn-sm btn-primary w-100" (click)="kirimKeAsik()" [disabled]="kirim.berjalan || !ekstensiCocok"
+            [title]="ekstensiCocok ? 'Isi & kirim semua form pasien ini ke ASIK lewat tab ASIK yang sudah login' : 'Hubungkan ekstensi dulu'">
+            {{ kirim.berjalan ? "Sedang mengirim ke ASIK…" : "Kirim semua form berisi ke ASIK ›" }}
+          </button>
+        </div>
+        <div *ngIf="kirim.tahap" class="ckg-kirim" [ngClass]="'ckg-kirim-' + kirim.tahap">
+          <div class="d-flex justify-content-between align-items-center">
+            <b class="small text-truncate">ASIK<span *ngIf="!kirimUntukPasienIni"> · {{ kirim.nama }}</span></b>
+            <a *ngIf="kirim.berjalan" href="javascript:void(0)" class="small text-danger" (click)="batalKirim()">batal</a>
+            <a *ngIf="!kirim.berjalan" href="javascript:void(0)" class="small" (click)="tutupKirim()">tutup</a>
+          </div>
+          <div class="small">{{ kirim.pesan }}</div>
+          <ng-container *ngIf="kirim.total">
+            <div class="progress my-1" style="height: 6px">
+              <div class="progress-bar" [style.width.%]="((kirim.idx || 0) / kirim.total) * 100"></div>
+            </div>
+            <div class="small text-muted">{{ kirim.idx }}/{{ kirim.total }} form · {{ ringkasKirim() }}</div>
+          </ng-container>
+          <div class="ckg-kirim-hasil" *ngIf="kirim.hasil?.length">
+            <div *ngFor="let h of kirim.hasil" class="text-truncate" [title]="h.form + (h.catatan ? ' — ' + h.catatan : '')">
+              <span [ngClass]="h.status === 'terkirim' || h.status === 'sama' ? 'text-success' : h.status === 'gagal' ? 'text-danger' : h.status === 'beda' ? 'text-warning' : 'text-muted'">
+                {{ h.status === "terkirim" ? "✓" : h.status === "sama" ? "=" : h.status === "beda" ? "⚠" : h.status === "gagal" ? "✕" : "–" }}
+              </span>
+              {{ h.form }}
+            </div>
+          </div>
+        </div>
+
+        <div class="ckg-saring">
+          <input
+            type="text"
+            class="form-control form-control-sm"
+            [(ngModel)]="filterForm"
+            (ngModelChange)="susunForm()"
+            placeholder="Cari form…"
+          />
+          <div class="btn-group btn-group-sm w-100 mt-1">
+            <button class="btn" [ngClass]="filterStatus === 'semua' ? 'btn-primary' : 'btn-outline-primary'" (click)="setFilterStatus('semua')">Semua</button>
+            <button class="btn" [ngClass]="filterStatus === 'belum' ? 'btn-primary' : 'btn-outline-primary'" (click)="setFilterStatus('belum')">Belum lengkap</button>
+            <button class="btn" [ngClass]="filterStatus === 'terisi' ? 'btn-primary' : 'btn-outline-primary'" (click)="setFilterStatus('terisi')">Lengkap</button>
+          </div>
+          <div class="form-check mt-1">
+            <input class="form-check-input" type="checkbox" id="ckgJk" [(ngModel)]="sesuaiJk" (ngModelChange)="susunForm()" />
+            <label class="form-check-label small" for="ckgJk">Sesuai jenis kelamin</label>
+          </div>
+        </div>
+
+        <div class="ckg-scroll">
+          <div *ngIf="loadingDetail" class="p-2 small text-muted">Memuat…</div>
+          <div *ngIf="!loadingForm && !forms.length" class="p-2 small text-danger">
+            Belum ada form CKG di database. Jalankan <code>seed_form.sql</code>, lalu muat ulang daftar form.
+          </div>
+          <ng-container *ngIf="detail">
+            <ng-container *ngIf="mandiriTampil.length">
+              <div class="ckg-grup">Pemeriksaan Mandiri</div>
+              <ng-container *ngFor="let f of mandiriTampil; trackBy: trackForm">
+                <ng-container *ngTemplateOutlet="barisForm; context: { $implicit: f }"></ng-container>
+              </ng-container>
+            </ng-container>
+            <ng-container *ngFor="let k of nakesTampil; trackBy: trackKelompok">
+              <div class="ckg-grup" [title]="k.judul">Nakes · {{ k.judul }}</div>
+              <ng-container *ngFor="let f of k.forms; trackBy: trackForm">
+                <ng-container *ngTemplateOutlet="barisForm; context: { $implicit: f }"></ng-container>
+              </ng-container>
+            </ng-container>
+            <div *ngIf="!urutanForm.length" class="p-2 small text-muted">Tidak ada form yang cocok.</div>
+          </ng-container>
+        </div>
+      </ng-container>
+      <ng-template #belumPilih>
+        <div class="p-3 text-muted small">Pilih pasien di kolom kiri.</div>
+      </ng-template>
+    </section>
+
+    <!-- 3. Isi form terpilih -->
+    <section class="ckg-kolom ckg-kolom-isi">
+      <ng-container *ngIf="pasien && detail && formAktif as f; else belumForm">
+        <div class="ckg-isi-judul">
+          <div>
+            <div class="fw-bold">{{ f.form }}</div>
+            <div class="small text-muted">{{ f.jenis === "mandiri" ? "Pemeriksaan Mandiri" : f.kelompok }}</div>
+          </div>
+          <div class="text-nowrap">
+            <span *ngIf="asikBadge(f) as b" class="badge me-1" [ngClass]="b.kelas" [title]="detail?.asik_form?.[f.form]?.waktu || ''">{{ b.teks }}</span>
+            <span class="badge" [ngClass]="warnaStatus(f)">{{ status(f).isi }}/{{ status(f).total }}</span>
+          </div>
+        </div>
+
+        <!-- Perbedaan clenic vs ASIK: nakes memilih -->
+        <div *ngIf="asikStatus(f) === 'beda'" class="ckg-beda">
+          <div class="fw-bold small mb-1">⚠ Isi form ini di ASIK berbeda dengan clenic (belum dikirim)</div>
+          <table class="table table-sm small mb-2">
+            <thead><tr><th>Pertanyaan</th><th>Clenic</th><th>ASIK</th></tr></thead>
+            <tbody>
+              <tr *ngFor="let b of detail?.asik_form?.[f.form]?.detail?.beda">
+                <td>{{ b.judul }}</td><td class="fw-bold">{{ b.clenic }}</td><td>{{ b.asik }}</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="d-flex flex-wrap gap-2">
+            <button class="btn btn-sm btn-outline-secondary" (click)="pakaiDataAsik(f)">Pakai data ASIK</button>
+            <button class="btn btn-sm btn-warning" (click)="aksiAsik(f, 'timpa', 'Akan menimpa ASIK saat Kirim ke ASIK berikutnya')">
+              Timpa ASIK dengan clenic
+            </button>
+          </div>
+        </div>
+        <div *ngIf="asikStatus(f) === 'timpa'" class="ckg-beda ckg-timpa small">
+          ↻ Isi ASIK untuk form ini akan <b>ditimpa</b> dengan data clenic saat <b>Kirim ke ASIK</b> berikutnya.
+          <a href="javascript:void(0)" (click)="aksiAsik(f, 'batal_timpa', 'Pilihan timpa dibatalkan')">batal</a>
+        </div>
+        <div *ngIf="asikStatus(f) === 'terkirim' || asikStatus(f) === 'sama'" class="px-3 pt-1 small text-muted">
+          Sudah sama/terkirim ke ASIK. Data clenic berubah?
+          <a href="javascript:void(0)" (click)="aksiAsik(f, 'timpa', 'Akan dikirim ulang saat Kirim ke ASIK berikutnya')">Kirim ulang (timpa ASIK)</a>
+        </div>
+
+        <div class="ckg-scroll ckg-pertanyaan">
+          <div class="ckg-q" *ngFor="let q of pertanyaan(f); let i = index; trackBy: trackQ">
+            <div class="d-flex justify-content-between align-items-start gap-2">
+              <label class="form-label mb-1">
+                {{ i + 1 }}. {{ q.processedTitle }}<span *ngIf="q.isRequired" class="text-danger"> *</span>
+                <span *ngIf="asalLabel(q.name)" class="badge bg-info text-dark ms-1">{{ asalLabel(q.name) }}</span>
+              </label>
+              <a href="javascript:void(0)" class="small text-muted text-nowrap" (click)="kosongkan(q)">kosongkan</a>
+            </div>
+
+            <ng-container [ngSwitch]="tipe(q)">
+              <input
+                *ngSwitchCase="'number'"
+                type="number"
+                step="any"
+                class="form-control form-control-sm ckg-angka"
+                [placeholder]="q.placeholder || ''"
+                [ngModel]="q.value"
+                (ngModelChange)="setNilai(q, $event)"
+              />
+
+              <textarea
+                *ngSwitchCase="'comment'"
+                rows="2"
+                class="form-control form-control-sm"
+                [placeholder]="q.placeholder || ''"
+                [ngModel]="q.value"
+                (ngModelChange)="setNilai(q, $event)"
+              ></textarea>
+
+              <div *ngSwitchCase="'radiogroup'" class="ckg-pilihan">
+                <div class="form-check" *ngFor="let c of pilihan(q); trackBy: trackPilihan">
+                  <input
+                    class="form-check-input"
+                    type="radio"
+                    [name]="key(f) + q.name"
+                    [id]="key(f) + q.name + c.value"
+                    [checked]="q.value === c.value"
+                    (change)="setNilai(q, c.value)"
+                  />
+                  <label class="form-check-label" [for]="key(f) + q.name + c.value">{{ c.text }}</label>
+                </div>
+              </div>
+
+              <div *ngSwitchCase="'checkbox'" class="ckg-pilihan">
+                <div class="form-check" *ngFor="let c of pilihan(q); trackBy: trackPilihan">
+                  <input
+                    class="form-check-input"
+                    type="checkbox"
+                    [id]="key(f) + q.name + c.value"
+                    [checked]="isChecked(q, c.value)"
+                    (change)="toggleCheckbox(q, c.value, $any($event.target).checked)"
+                  />
+                  <label class="form-check-label" [for]="key(f) + q.name + c.value">{{ c.text }}</label>
+                </div>
+              </div>
+
+              <select
+                *ngSwitchCase="'dropdown'"
+                class="form-select form-select-sm"
+                [ngModel]="q.value"
+                (ngModelChange)="setNilai(q, $event)"
+              >
+                <option [ngValue]="undefined">– pilih –</option>
+                <option *ngFor="let c of pilihan(q); trackBy: trackPilihan" [ngValue]="c.value">{{ c.text }}</option>
+              </select>
+
+              <input
+                *ngSwitchDefault
+                type="text"
+                class="form-control form-control-sm"
+                [placeholder]="q.placeholder || ''"
+                [ngModel]="q.value"
+                (ngModelChange)="setNilai(q, $event)"
+              />
+            </ng-container>
+
+            <div *ngFor="let g of galat(q)" class="text-danger small mt-1">{{ g }}</div>
+          </div>
+        </div>
+
+        <div class="ckg-aksi">
+          <button
+            class="btn btn-sm btn-outline-primary me-auto"
+            (click)="kirimFormIni(f)"
+            [disabled]="kirim.berjalan || !ekstensiCocok || !status(f).isi"
+            [title]="!ekstensiCocok ? 'Hubungkan ekstensi dulu' : !status(f).isi ? 'Form ini belum ada isinya' : 'Kirim form ini saja ke ASIK'"
+          >
+            {{ kirim.berjalan ? "Sedang mengirim…" : "Kirim form ini ke ASIK ›" }}
+          </button>
+          <button class="btn btn-sm btn-outline-secondary" (click)="muatDetail()" [disabled]="!berubah(f)">Batal</button>
+          <button class="btn btn-sm btn-success" (click)="simpanForm(f)" [disabled]="menyimpan[key(f)] || !berubah(f)">
+            {{ menyimpan[key(f)] ? "Menyimpan…" : "Simpan" }}
+          </button>
+          <button class="btn btn-sm btn-primary" (click)="simpanForm(f, true)" [disabled]="menyimpan[key(f)]">
+            {{ berubah(f) ? "Simpan & lanjut ›" : "Form berikutnya ›" }}
+          </button>
+        </div>
+      </ng-container>
+      <ng-template #belumForm>
+        <div class="p-3 text-muted small">{{ pasien ? "Pilih form di kolom tengah." : "Pilih pasien, lalu pilih form." }}</div>
+      </ng-template>
+    </section>
+  </div>
+</div>
+
+<!-- Satu baris di daftar form -->
+<ng-template #barisForm let-f>
+  <button type="button" class="ckg-form-baris" [class.aktif]="formAktif && key(formAktif) === key(f)" (click)="pilihForm(f)">
+    <span class="ckg-form-nama" [title]="f.form">{{ f.form }}</span>
+    <span class="text-nowrap">
+      <span *ngIf="asikBadge(f) as b" class="me-1" [title]="b.teks"
+        [ngClass]="b.ikon === '⚠' ? 'text-warning' : b.ikon === '✕' ? 'text-danger' : b.ikon === '↻' ? 'text-info' : 'text-success'">{{ b.ikon }}</span>
+      <span class="badge" [ngClass]="warnaStatus(f)">{{ status(f).isi }}/{{ status(f).total }}</span>
+    </span>
+  </button>
+</ng-template>

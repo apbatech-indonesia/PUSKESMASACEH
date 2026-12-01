@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <title>CKG Bridge – Pengaturan</title>
+  <style>
+    body { font: 14px/1.5 system-ui, sans-serif; max-width: 480px; margin: 24px auto; padding: 0 16px; color: #202124; background: #fff; }
+    label { display: block; margin-top: 14px; font-weight: 600; }
+    input[type=text], input[type=password] { width: 100%; padding: 8px; box-sizing: border-box; }
+    button { margin-top: 18px; padding: 8px 16px; }
+    #status { margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <h2>CKG Bridge – Pengaturan</h2>
+  <label>URL API klinik
+    <input id="baseUrl" type="text" placeholder="https://puskesmas.domain-anda.com/clenic">
+  </label>
+  <label>Token petugas
+    <input id="token" type="password" placeholder="Bearer token dari sistem klinik">
+  </label>
+  <label><input id="autoHarvest" type="checkbox"> Rekam struktur form otomatis saat form dibuka</label>
+  <label><input id="kirimSemua" type="checkbox"> Tampilkan tombol "Isi &amp; Kirim semua dari Klinik" (menekan Kirim otomatis)</label>
+  <button id="save">Simpan</button>
+  <div id="status"></div>
+  <script src="options.js"></script>
+</body>
+</html>

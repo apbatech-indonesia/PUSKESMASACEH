@@ -8,7 +8,7 @@
             </div>
             <div class="card-body">
               <div align="right">
-                <button class="btn btn-primary btn-icon" routerLink="/master/satusehat-imunisasi">
+                <button *ngIf="!embed" class="btn btn-primary btn-icon" routerLink="/master/satusehat-imunisasi">
                   <span class="pe-2 opacity-7">
                     <fa-icon [icon]="faArrowLeft"></fa-icon>
                   </span>
@@ -317,7 +317,7 @@
             <button class="btn btn-success mx-1" (click)="simpan()" [disabled]="isDisabledFormAnc">
               SIMPAN
             </button>
-            <button class="btn btn-danger btn-danger" routerLink="/master/satusehat-imunisasi">
+            <button *ngIf="!embed" class="btn btn-danger btn-danger" routerLink="/master/satusehat-imunisasi">
               KEMBALI
             </button>
           </div>

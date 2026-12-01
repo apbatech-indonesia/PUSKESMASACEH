@@ -1,0 +1,67 @@
+{
+  "manifest_version": 3,
+  "name": "CKG Bridge Klinik",
+  "version": "0.8.0",
+  "description": "Mengisi otomatis pendaftaran dan form CKG di ASIK dari data sistem klinik. Nakes tetap memeriksa dan menekan Daftar/Kirim sendiri.",
+  "permissions": [
+    "storage"
+  ],
+  "host_permissions": [
+    "https://sehatindonesiaku.kemkes.go.id/*",
+    "https://form.kemkes.go.id/*",
+    "https://*.clenicapp.com/*"
+  ],
+  "optional_host_permissions": [
+    "https://*/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "options_page": "options.html",
+  "content_scripts": [
+    {
+      "matches": [
+        "https://*.clenicapp.com/*",
+        "https://*.clenic.id/*",
+        "https://*.devapbatech.com/*",
+        "https://*.stagingapbatech.com/*",
+        "http://localhost/*",
+        "http://127.0.0.1/*"
+      ],
+      "js": [
+        "clenic-bridge.js"
+      ],
+      "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "https://sehatindonesiaku.kemkes.go.id/*"
+      ],
+      "js": [
+        "asik-detail.js",
+        "asik-daftar.js",
+        "asik-pelayanan.js"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://form.kemkes.go.id/v2/skrining-form/*"
+      ],
+      "js": [
+        "asik-main.js"
+      ],
+      "world": "MAIN",
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://form.kemkes.go.id/v2/skrining-form/*"
+      ],
+      "js": [
+        "form-filler.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}

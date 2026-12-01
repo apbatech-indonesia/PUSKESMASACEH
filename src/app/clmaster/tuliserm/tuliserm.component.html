@@ -2999,6 +2999,41 @@ Normal: teraba jelas
           </ng-template>
         </li>
 
+        <!-- Imunisasi (SATUSEHAT): form imunisasi yang sudah ada, untuk pasien ini.
+             destroyOnHide=false: kunjungan SATUSEHAT hanya dibuat sekali per buka halaman CPPT -->
+        <li ngbNavItem [destroyOnHide]="false">
+          <a ngbNavLink
+            ><button
+              class="mb-2 mr-2 btn-pill btn btn-dashed btn-outline-primary"
+            >
+              IMUNISASI (SATUSEHAT)
+            </button>
+          </a>
+          <ng-template ngbNavContent>
+            <app-imunisasi-tab></app-imunisasi-tab>
+          </ng-template>
+        </li>
+
+        <!-- CKG (ASIK): form Cek Kesehatan Gratis untuk pasien ini -->
+        <li ngbNavItem>
+          <a ngbNavLink
+            ><button
+              class="mb-2 mr-2 btn-pill btn btn-dashed btn-outline-primary"
+            >
+              CKG (ASIK)
+            </button>
+          </a>
+          <ng-template ngbNavContent>
+            <app-ckg
+              [embed]="true"
+              [norm]="norm"
+              [nik]="nopengenal"
+              [tanggalPeriksa]="tglpriksa"
+            >
+            </app-ckg>
+          </ng-template>
+        </li>
+
         <li ngbNavItem>
           <a ngbNavLink (click)="klikrwo()"
             ><button

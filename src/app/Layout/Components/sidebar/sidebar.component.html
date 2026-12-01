@@ -756,6 +756,26 @@
                           <span class="vsm-title">Pasien Semua RJ</span>
                         </a>
                       </div>
+                      <div
+                        class="vsm-item"
+                        *ngIf="
+                          akses === 'Dokter' ||
+                          akses === 'Manajemen' ||
+                          akses === 'farmasi' ||
+                          akses === 'RM' ||
+                          akses === 'Perawat'
+                        "
+                      >
+                        <a
+                          routerLinkActive="active-item"
+                          routerLink="/master/ckg"
+                          class="vsm-link"
+                        >
+                          <span class="vsm-title"
+                            >CKG (ASIK) <b style="font-size: 8px; color: red">New</b></span
+                          >
+                        </a>
+                      </div>
                     </div>
                   </div>
                 </ng-template>
@@ -1580,6 +1600,17 @@
                           class="vsm-link"
                         >
                           <span class="vsm-title">Pasien Semua RJ</span>
+                        </a>
+                      </div>
+                      <div class="vsm-item">
+                        <a
+                          routerLinkActive="active-item"
+                          routerLink="/master/ckg"
+                          class="vsm-link"
+                        >
+                          <span class="vsm-title"
+                            >CKG (ASIK) <b style="font-size: 8px; color: red">New</b></span
+                          >
                         </a>
                       </div>
                     </div>
