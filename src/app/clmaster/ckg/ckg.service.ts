@@ -34,6 +34,13 @@ export interface CkgPerangkat {
 }
 
 /** Status ekstensi CKG Bridge di browser ini (dari clenic-bridge.js). */
+export interface CkgEkstensiInfo {
+  versi: string;
+  file: string;
+  ukuran: number;
+  tanggal: string;
+}
+
 export interface CkgEkstensiStatus {
   terdeteksi: boolean;
   versi?: string;
@@ -134,6 +141,11 @@ export class CkgService {
   /** Catat nomor tiket ASIK (pendaftaran dilakukan di ASIK). */
   simpanTiket(nik: string, tanggal: string, tiket: string): Observable<{ ok: boolean; id: number; tiket: string }> {
     return this.http.post<any>(this.base + "ckg/app_daftar.php", { ...this.user, aksi: "tiket", nik, tanggal, tiket });
+  }
+
+  /** Versi ekstensi CKG Bridge yang tersedia untuk diunduh (dibuat oleh ckg-bridge/paket.sh). */
+  infoEkstensi(): Observable<CkgEkstensiInfo> {
+    return this.http.get<CkgEkstensiInfo>("assets/ckg/ekstensi.json", { params: { t: String(Date.now()) } });
   }
 
   /** Masukkan pasien ke antrian pendaftaran ASIK (diisi ekstensi di form Daftar Baru ASIK). */

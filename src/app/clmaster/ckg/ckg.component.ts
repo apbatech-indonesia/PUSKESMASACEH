@@ -11,6 +11,7 @@ id.numericMax = "Nilai maksimal {1}.";
 id.minError = id.minError || "Nilai tidak boleh kurang dari {0}.";
 id.maxError = id.maxError || "Nilai tidak boleh lebih dari {0}.";
 import {
+  CkgEkstensiInfo,
   CkgEkstensiStatus,
   CkgForm,
   CkgJawaban,
@@ -18,6 +19,7 @@ import {
   CkgPerangkat,
   CkgService,
 } from "./ckg.service";
+import { bandingVersi } from "./ckg-ekstensi.component";
 
 type Nilai = string | string[] | null;
 
@@ -407,8 +409,21 @@ export class CkgComponent implements OnInit, OnChanges, OnDestroy {
     });
   }
 
+  /** Versi ekstensi terbaru yang bisa diunduh dari halaman Ekstensi CKG */
+  infoEks: CkgEkstensiInfo | null = null;
+
+  get ekstensiPerluUpdate(): boolean {
+    return !!this.infoEks && !!this.ekstensi.versi && bandingVersi(this.ekstensi.versi, this.infoEks.versi) < 0;
+  }
+
+  private muatInfoEkstensi(): void {
+    if (this.infoEks) return;
+    this.ckg.infoEkstensi().subscribe({ next: (i) => (this.infoEks = i), error: () => {} });
+  }
+
   async cekEkstensi(): Promise<void> {
     this.cekKirimBerjalan();
+    this.muatInfoEkstensi();
     const r = await this.keEkstensi("ping");
     this.ekstensi = r
       ? { terdeteksi: true, versi: r.versi, terhubung: !!r.terhubung, baseUrl: r.baseUrl, tokenId: r.tokenId, nama: r.nama }

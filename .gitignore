@@ -1,2 +1,9 @@
 node_modules
 dist
+
+# Rahasia lokal (jangan di-commit)
+sshpass
+fready_key.zip
+*.ppk
+clenic.tar.gz
+koneksidb.png

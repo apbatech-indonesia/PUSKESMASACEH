@@ -1,0 +1,118 @@
+<div class="main-card mb-3 card ckge">
+  <div class="card-body">
+    <div class="ckge-kepala">
+      <div>
+        <h5 class="ckge-judul">Ekstensi CKG Bridge</h5>
+        <p class="text-muted mb-0">
+          Ekstensi Chrome yang menghubungkan menu <b>CKG (ASIK)</b> di clenic dengan web ASIK (Sehat IndonesiaKu):
+          mendaftarkan pasien, mengisi, dan mengirim form CKG dari data clenic. Pasang sekali di setiap komputer
+          yang dipakai untuk input CKG.
+        </p>
+      </div>
+      <a routerLink="/master/ckg" class="btn btn-sm btn-outline-primary text-nowrap">← Menu CKG</a>
+    </div>
+
+    <!-- Status & unduh -->
+    <div class="ckge-status">
+      <div class="ckge-status-isi">
+        <div class="small text-muted">Di browser ini</div>
+        <div *ngIf="terpasang === null">Memeriksa…</div>
+        <div *ngIf="terpasang === ''" class="text-danger fw-bold">Belum terpasang / tidak terdeteksi</div>
+        <div *ngIf="terpasang">
+          <span class="fw-bold" [class.text-success]="sudahTerbaru" [class.text-warning]="perluUpdate">
+            Terpasang v{{ terpasang }}
+          </span>
+          <span *ngIf="sudahTerbaru" class="badge bg-success ms-1">terbaru</span>
+          <span *ngIf="perluUpdate" class="badge bg-warning text-dark ms-1">ada versi baru</span>
+          <span class="small text-muted ms-1">· {{ terhubung ? "terhubung ke clenic" : "belum dihubungkan" }}</span>
+        </div>
+      </div>
+      <div class="ckge-unduh">
+        <ng-container *ngIf="info; else tanpaInfo">
+          <a class="btn btn-primary" [href]="linkUnduh" download="ckg-bridge-{{ info.versi }}.zip">
+            ⬇ Download ekstensi v{{ info.versi }}
+          </a>
+          <div class="small text-muted mt-1">ckg-bridge-{{ info.versi }}.zip · {{ ukuranKb }} · {{ info.tanggal }}</div>
+        </ng-container>
+        <ng-template #tanpaInfo>
+          <div *ngIf="gagalInfo" class="small text-danger">File ekstensi belum tersedia di server ini. Hubungi admin clenic.</div>
+          <div *ngIf="!gagalInfo" class="small text-muted">Memuat…</div>
+        </ng-template>
+      </div>
+    </div>
+
+    <div class="ckge-kolom">
+      <!-- Pasang pertama kali -->
+      <section>
+        <h6 class="ckge-sub">Pasang pertama kali</h6>
+        <ol class="ckge-langkah">
+          <li>
+            <b>Download</b> file ekstensi dengan tombol di atas. Pakai <b>Google Chrome</b> (atau Microsoft Edge).
+          </li>
+          <li>
+            <b>Ekstrak</b> file zip ke folder tetap yang tidak akan dihapus, misalnya <code>C:\ckg-bridge</code> atau
+            <code>Dokumen\ckg-bridge</code>. Hasilnya folder <code>ckg-bridge</code> yang berisi
+            <code>manifest.json</code>.
+            <div class="ckge-catatan">Jangan hapus atau pindahkan folder ini setelah dipasang: Chrome membaca ekstensi dari folder itu.</div>
+          </li>
+          <li>
+            Buka halaman ekstensi Chrome: salin alamat ini, tempel di address bar, lalu Enter.
+            <div class="ckge-salin">
+              <code>chrome://extensions</code>
+              <button class="btn btn-sm btn-outline-secondary py-0" (click)="salin('chrome://extensions')">
+                {{ disalin === "chrome://extensions" ? "Tersalin ✓" : "Salin" }}
+              </button>
+            </div>
+            <div class="ckge-catatan">
+              Di Edge: <code>edge://extensions</code>
+              <button class="btn btn-link btn-sm p-0 ms-1 align-baseline" (click)="salin('edge://extensions')">
+                {{ disalin === "edge://extensions" ? "tersalin ✓" : "salin" }}
+              </button>
+            </div>
+          </li>
+          <li>Nyalakan <b>Developer mode</b> (sakelar di pojok kanan atas).</li>
+          <li>
+            Klik <b>Load unpacked</b> (<i>Muat yang belum dibuka</i>), lalu pilih folder <code>ckg-bridge</code> dari langkah 2.
+            Ekstensi <b>CKG Bridge</b> akan muncul di daftar.
+          </li>
+          <li>
+            Kembali ke clenic, buka menu <b>CKG (ASIK)</b>, tekan <b>Ctrl+Shift+R</b>, lalu klik
+            <b>Hubungkan ekstensi</b>. Status berubah menjadi <span class="badge bg-success">Ekstensi terhubung</span>.
+          </li>
+          <li>Buka <b>sehatindonesiaku.kemkes.go.id</b> di Chrome yang sama dan login seperti biasa. Biarkan tabnya terbuka.</li>
+        </ol>
+      </section>
+
+      <div>
+        <!-- Update -->
+        <section>
+          <h6 class="ckge-sub">Update ke versi baru</h6>
+          <ol class="ckge-langkah">
+            <li>Download versi terbaru dari halaman ini.</li>
+            <li>Ekstrak dan <b>timpa</b> isi folder <code>ckg-bridge</code> yang lama (folder yang sama).</li>
+            <li>Buka <code>chrome://extensions</code>, klik ikon <b>Reload ↻</b> pada CKG Bridge.</li>
+            <li>Refresh halaman clenic dan tab ASIK (Ctrl+Shift+R).</li>
+          </ol>
+          <div class="ckge-catatan">Koneksi ke clenic tidak hilang saat update, tidak perlu dihubungkan ulang.</div>
+        </section>
+
+        <!-- Kendala -->
+        <section>
+          <h6 class="ckge-sub">Kendala umum</h6>
+          <dl class="ckge-kendala">
+            <dt>"Ekstensi tidak ada" di menu CKG</dt>
+            <dd>Pastikan ekstensi aktif di <code>chrome://extensions</code>, lalu refresh clenic dengan Ctrl+Shift+R.</dd>
+            <dt>Muncul peringatan "Disable developer mode extensions"</dt>
+            <dd>Pilih tutup/biarkan (jangan Disable). Peringatan ini wajar untuk ekstensi yang dipasang manual.</dd>
+            <dt>Ekstensi hilang setelah folder dipindah/dihapus</dt>
+            <dd>Ulangi langkah pemasangan dengan folder yang baru, lalu Hubungkan ekstensi lagi.</dd>
+            <dt>Kirim ke ASIK: "Tab ASIK belum terbuka / belum login"</dt>
+            <dd>Login ASIK di Chrome yang sama (bukan jendela Incognito), lalu ulangi.</dd>
+            <dt>Ganti komputer / browser</dt>
+            <dd>Ekstensi dan koneksinya per browser: pasang dan hubungkan lagi di komputer tersebut.</dd>
+          </dl>
+        </section>
+      </div>
+    </div>
+  </div>
+</div>

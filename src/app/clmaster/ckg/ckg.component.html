@@ -25,6 +25,19 @@
         {{ ekstensiCocok ? "Ekstensi terhubung" : ekstensi.terdeteksi ? "Ekstensi belum terhubung" : "Ekstensi tidak ada" }}
         <span *ngIf="ekstensi.versi"> v{{ ekstensi.versi }}</span>
       </span>
+      <a
+        *ngIf="ekstensiPerluUpdate"
+        class="badge bg-warning text-dark text-decoration-none"
+        href="#/master/ckg/ekstensi"
+        target="_blank"
+        title="Versi ekstensi baru tersedia"
+      >Update v{{ infoEks?.versi }}</a>
+      <a
+        *ngIf="!ekstensi.terdeteksi"
+        class="btn btn-sm btn-outline-primary"
+        href="#/master/ckg/ekstensi"
+        target="_blank"
+      >Pasang ekstensi</a>
       <button *ngIf="!ekstensiCocok" class="btn btn-sm btn-primary" (click)="hubungkanEkstensi()" [disabled]="menghubungkan">
         {{ menghubungkan ? "Menghubungkan…" : "Hubungkan ekstensi" }}
       </button>
@@ -34,6 +47,7 @@
           <button ngbDropdownItem (click)="hubungkanEkstensi()">Hubungkan ulang ekstensi</button>
           <button ngbDropdownItem (click)="togglePerangkat()">Perangkat terhubung</button>
           <button ngbDropdownItem (click)="muatForm()">Muat ulang daftar form</button>
+          <a ngbDropdownItem href="#/master/ckg/ekstensi" target="_blank">Petunjuk &amp; download ekstensi</a>
         </div>
       </div>
     </div>
