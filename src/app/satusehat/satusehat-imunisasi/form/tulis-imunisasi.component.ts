@@ -95,21 +95,33 @@ export class TulisImunisasiComponent implements OnInit {
 
   // methods
   ngOnInit() {
-    this.docreateKunjunganImunisasi()
+    this.docreateKunjunganImunisasi().catch(() => (this.memuat = false))
   }
 
   openTab(tab: string) {
     this.activeTab = tab
   }
 
+  /** Saat dibuka di tab CPPT (embed), muat data tanpa popup layar penuh */
+  memuat = false
+  private popupLoading = false
+
   showLoading() {
     Swal.fire('Mohon tunggu!')
     Swal.showLoading()
+    this.popupLoading = true
     this.stopLoading(5000)
   }
 
   stopLoading(timing: number = 1000) {
-    setTimeout(() => { Swal.close() }, timing)
+    this.memuat = false
+    // Hanya tutup popup milik form ini (jangan menutup dialog lain di halaman CPPT)
+    if (!this.popupLoading) return
+    setTimeout(() => {
+      if (!this.popupLoading) return
+      this.popupLoading = false
+      Swal.close()
+    }, timing)
   }
 
   simpan() {
@@ -121,7 +133,10 @@ export class TulisImunisasiComponent implements OnInit {
   }
 
   async docreateKunjunganImunisasi() {
-    this.showLoading()
+    if (this.embed) {
+      this.memuat = true
+      setTimeout(() => (this.memuat = false), 15000)
+    } else this.showLoading()
     this.patientData = await this.getPasien()
     this.cabangData = await this.getCabang()
     await this.setIdPasien()
