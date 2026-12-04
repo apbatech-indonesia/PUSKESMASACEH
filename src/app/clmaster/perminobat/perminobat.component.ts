@@ -129,15 +129,15 @@ export class perminobatComponent implements OnInit {
     this.URLINVOICE = "https://" + this.hostName + "/";
   }
 
-  loadResepPor() {
-    if (!this.kdcabang || !this.notrans) return;
-    this.apiService.tampilcppt(this.kdcabang, this.notrans).subscribe(
-      (data: any) => {
-        if (data && data.length) {
-          this.isResepPor = Boolean(data[0].is_resep_por);
-        } else {
-          this.isResepPor = false;
-        }
+  async loadResepPor() {
+    if (!this.notrans) return;
+    const cabang: any = await this.getCabang(this.userDetails.kdklinik);
+    this.apiService.getCpptInstruksi(cabang.slug, this.notrans).subscribe(
+      (res: any) => {
+        const list = Array.isArray(res?.data) ? res.data : [];
+        const val = list[0]?.is_resep_por;
+        this.isResepPor =
+          val === true || val === 1 || val === "1" || val === "true";
       },
       () => {
         this.isResepPor = false;

@@ -3572,6 +3572,12 @@ export class ApiserviceService {
     );
   }
 
+  getCpptInstruksi(slugCabang, notransaksi) {
+    return this.http.get(
+      `https://emr.clenicapp.com/api/${slugCabang}/cppt/instruksi?notransaksi=${notransaksi}`,
+    );
+  }
+
   updateCppt(slugCabang, data: any) {
     return this.http.post(
       `https://emr.clenicapp.com/api/${slugCabang}/cppt/update`,
