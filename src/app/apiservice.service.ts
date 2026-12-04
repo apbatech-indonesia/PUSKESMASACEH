@@ -3600,6 +3600,13 @@ export class ApiserviceService {
     );
   }
 
+  updateResepPor(slugCabang, payload) {
+    return this.http.post(
+      `https://emr.clenicapp.com/api/${slugCabang}/cppt/update-resep-por`,
+      payload,
+    );
+  }
+
   downloadProlanisPrbReport(slugCabang, params = {}) {
     // Gunakan emrUrl dari environment instead of hardcoded URL
     const url = `https://emr.clenicapp.com/api/${slugCabang}/prolanis-prb/laporan`;

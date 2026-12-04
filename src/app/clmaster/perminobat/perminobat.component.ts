@@ -116,6 +116,7 @@ export class perminobatComponent implements OnInit {
   }
   URLINVOICE: string;
   hostName: string;
+  isResepPor: boolean = false;
   ngOnInit() {
     this.tglp = this.datePipe.transform(this.myDate, "yyyy-MM-dd");
     this.tglb = this.datePipe.transform(this.myDate, "yyyy-MM-dd");
@@ -123,8 +124,54 @@ export class perminobatComponent implements OnInit {
     this.tglsampai = this.datePipe.transform(this.myDate, "yyyy-MM-dd");
     this.tampildata();
     this.loadGudang();
+    this.loadResepPor();
     this.hostName = this.hots.getHostname();
     this.URLINVOICE = "https://" + this.hostName + "/";
+  }
+
+  loadResepPor() {
+    if (!this.kdcabang || !this.notrans) return;
+    this.apiService.tampilcppt(this.kdcabang, this.notrans).subscribe(
+      (data: any) => {
+        if (data && data.length) {
+          this.isResepPor = Boolean(data[0].is_resep_por);
+        } else {
+          this.isResepPor = false;
+        }
+      },
+      () => {
+        this.isResepPor = false;
+      },
+    );
+  }
+
+  async toggleResepPor(checked: boolean) {
+    const cabang: any = await this.getCabang(this.userDetails.kdklinik);
+    const payload = {
+      notransaksi: this.notrans,
+      is_resep_por: Boolean(checked),
+    };
+    this.apiService.updateResepPor(cabang.slug, payload).subscribe(
+      (res: any) => {
+        if (res?.status === "success") {
+          this.toastr.success(
+            res.message || "Status resep POR berhasil diperbarui",
+            "Sukses",
+            { timeOut: 2000 },
+          );
+        } else {
+          this.isResepPor = !checked;
+          this.toastr.error(
+            res?.message || "Gagal memperbarui status resep POR",
+            "Error",
+          );
+        }
+      },
+      () => {
+        this.isResepPor = !checked;
+        this.toastr.error("Gagal memperbarui status resep POR", "Error");
+      },
+    );
   }
 
   loadGudang() {

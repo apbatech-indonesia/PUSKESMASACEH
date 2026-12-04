@@ -22,8 +22,8 @@
       <li ngbNavItem>
         <a ngbNavLink (click)="kliknonr()"><span>Non Racik</span></a>
         <ng-template ngbNavContent>
-          <div class="row px-2">
-            <div class="col-12">
+          <div class="row px-2 align-items-end">
+            <div class="col-8">
               <b>Gudang</b><br />
 
               <ng-select
@@ -35,10 +35,24 @@
                 [(ngModel)]="gudang"
                 (change)="pilihGudang($event)"
               >
-              </ng-select
-              ><br />
+              </ng-select>
+            </div>
+            <div class="col-4 pb-2">
+              <div class="form-check">
+                <input
+                  class="form-check-input"
+                  type="checkbox"
+                  id="resepPorCheckbox"
+                  [(ngModel)]="isResepPor"
+                  (ngModelChange)="toggleResepPor($event)"
+                />
+                <label class="form-check-label fw-bold" for="resepPorCheckbox">
+                  Resep POR
+                </label>
+              </div>
             </div>
           </div>
+          <br />
           <div class="input-group px-2">
             <div class="input-group-text">
               <div class="">
