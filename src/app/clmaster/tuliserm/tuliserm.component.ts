@@ -1513,6 +1513,8 @@ export class tulisermComponent implements OnInit {
   pstProl: any = "";
   pstPrb: any = "";
 
+  keluhanMjkn: string = "";
+
   tampildata() {
     this.authService.datapasien(this.kdcabang, this.notrans).subscribe(
       (data) => {
@@ -1563,6 +1565,7 @@ export class tulisermComponent implements OnInit {
           this.locationid = x.locationid;
           this.namaorangtua = x.namaorangtua;
           this.catatanpasien = x.catatanpasien;
+          this.keluhanMjkn = x.keluhan || "";
           this.pasienbaru = x.pasienbaru || 0;
           this.isPeriksaPkg = x.isPeriksaPkg == "Y";
 
